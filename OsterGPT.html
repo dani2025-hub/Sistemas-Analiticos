@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OsterGPT – Modelador de Negocios Osterwalder</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff; --bg2: #f8f9fa; --bg3: #f1f3f4;
+  --txt: #1a1a1a; --txt2: #6b7280; --txt3: #9ca3af;
+  --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+  --blue50: #EFF6FF; --blue100: #DBEAFE; --blue500: #3B82F6; --blue600: #2563EB; --blue800: #1E40AF;
+  --teal50: #F0FDFA; --teal600: #0D9488; --teal800: #115E59;
+  --amber50: #FFFBEB; --amber600: #D97706; --amber800: #92400E;
+  --green50: #F0FDF4; --green600: #16A34A; --green800: #14532D;
+  --coral50: #FFF5F2; --coral600: #E4522A;
+  --gray50: #F9FAFB; --gray200: #E5E7EB; --gray600: #4B5563;
+  --red50: #FEF2F2; --red600: #DC2626;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+  --radius: 8px; --radius-lg: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a2e; --bg2: #16213e; --bg3: #0f3460;
+    --txt: #e8eaed; --txt2: #9aa0a6; --txt3: #5f6368;
+    --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.18);
+    --blue50: #1e3a5f; --blue100: #1a3050; --blue500: #60a5fa; --blue600: #93c5fd; --blue800: #bfdbfe;
+    --teal50: #1a3330; --teal600: #2dd4bf; --teal800: #99f6e4;
+    --amber50: #2d2000; --amber600: #fbbf24; --amber800: #fde68a;
+    --green50: #1a2e1a; --green600: #4ade80; --green800: #bbf7d0;
+    --coral50: #2d1a1a; --coral600: #f87171;
+    --gray50: #1f2937; --gray200: #374151; --gray600: #9ca3af;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+}
+body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg3); color: var(--txt); min-height: 100vh; }
+#app { max-width: 1200px; margin: 0 auto; padding: 16px; }
+
+/* HEADER */
+.header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-box { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--blue600), #4f46e5); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+.logo-txt { font-size: 20px; font-weight: 700; color: var(--txt); }
+.logo-sub { font-size: 12px; color: var(--txt2); margin-top: -2px; }
+.spacer { flex: 1; }
+.status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--txt2); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 600; background: var(--blue50); color: var(--blue600); border: 1px solid var(--blue100); }
+
+/* LAYOUT */
+.layout { display: flex; gap: 12px; min-height: 600px; }
+.sidebar { width: 190px; flex-shrink: 0; }
+.main-col { flex: 1; min-width: 0; }
+
+/* SIDEBAR */
+.sidebar-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 10px; box-shadow: var(--shadow); }
+.sidebar-section { font-size: 10px; font-weight: 600; color: var(--txt3); letter-spacing: 0.08em; padding: 8px 8px 4px; text-transform: uppercase; }
+.step-btn { display: flex; align-items: center; gap: 8px; padding: 8px 8px; border-radius: var(--radius); cursor: pointer; font-size: 13px; color: var(--txt2); border: none; background: transparent; width: 100%; text-align: left; transition: all 0.15s; margin-bottom: 2px; }
+.step-btn:hover { background: var(--bg3); color: var(--txt); }
+.step-btn.active { background: var(--blue50); color: var(--blue600); font-weight: 600; }
+.step-btn.done { color: var(--teal600); }
+.step-num { width: 22px; height: 22px; border-radius: 50%; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--bg3); color: var(--txt2); transition: all 0.2s; }
+.step-btn.active .step-num { background: var(--blue600); color: #fff; }
+.step-btn.done .step-num { background: var(--teal600); color: #fff; }
+
+/* PANELS */
+.panel { display: none; flex-direction: column; gap: 12px; }
+.panel.active { display: flex; }
+
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; }
+.card-header { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.card-header h2 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.card-header p { font-size: 13px; color: var(--txt2); margin-top: 3px; line-height: 1.5; }
+.card-body { padding: 16px; }
+
+/* FORM */
+.field-row { display: flex; gap: 10px; margin-bottom: 10px; }
+.field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 12px; font-weight: 500; color: var(--txt2); }
+.field input, .field select, .field textarea {
+  font-size: 13px; padding: 8px 11px; border: 1px solid var(--border2);
+  border-radius: var(--radius); background: var(--bg); color: var(--txt);
+  font-family: inherit; transition: border-color 0.15s;
+}
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--blue500); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+.field textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+.btn-row { display: flex; align-items: center; gap: 8px; padding-top: 4px; flex-wrap: wrap; }
+.btn { padding: 8px 18px; border-radius: var(--radius); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border2); background: var(--bg); color: var(--txt); font-family: inherit; transition: all 0.15s; }
+.btn:hover { background: var(--bg2); }
+.btn.primary { background: var(--blue600); color: #fff; border-color: var(--blue600); }
+.btn.primary:hover { background: var(--blue800); }
+.btn.primary:disabled { background: var(--gray200); border-color: var(--gray200); cursor: not-allowed; color: var(--txt2); }
+.btn.sm { padding: 6px 12px; font-size: 12px; }
+.hint { font-size: 12px; color: var(--txt2); }
+.hint.success { color: var(--teal600); }
+.hint.error { color: var(--red600); }
+
+/* LOADING */
+.loading-box { padding: 32px 16px; text-align: center; }
+.loading-txt { font-size: 13px; color: var(--txt2); margin-bottom: 12px; }
+.loading-bar { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; max-width: 300px; margin: 0 auto 8px; }
+.loading-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--blue500), #6366f1); animation: slide 1.4s ease-in-out infinite; }
+@keyframes slide { 0%{width:0;margin-left:0} 50%{width:60%;margin-left:20%} 100%{width:0;margin-left:100%} }
+.loading-sub { font-size: 11px; color: var(--txt3); }
+
+/* EMPTY STATE */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 16px; gap: 8px; color: var(--txt2); text-align: center; }
+.empty-icon { font-size: 32px; margin-bottom: 4px; }
+
+/* OUTPUT BLOCKS */
+.output-card { margin-bottom: 12px; }
+.out-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--txt2); text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.ai-tag { font-size: 10px; padding: 2px 7px; border-radius: 20px; background: var(--blue50); color: var(--blue600); font-weight: 600; }
+
+/* EMPATHY MAP */
+.em-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.em-block { border-radius: var(--radius); padding: 10px 12px; font-size: 12px; line-height: 1.7; border: 1px solid var(--border); }
+.em-block strong { display: block; font-size: 10px; font-weight: 700; margin-bottom: 5px; letter-spacing: 0.05em; }
+
+/* VPD GRIDS */
+.vp-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.vp-block { border-radius: var(--radius); padding: 12px; font-size: 12px; line-height: 1.7; border: 1px solid var(--border); }
+.vp-block strong { display: block; font-size: 10px; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.05em; }
+
+/* BMC CANVAS */
+.bmc-wrap { overflow-x: auto; }
+.bmc { display: grid; grid-template-areas: "kp ka vp cr cs" "kp kr vp ch cs" "cc cc cc ri ri"; grid-template-columns: 1fr 1fr 1.3fr 1fr 1fr; gap: 6px; min-width: 600px; }
+.bmc-block { border-radius: var(--radius); padding: 8px 10px; font-size: 11px; line-height: 1.6; border: 1px solid var(--border); }
+.bmc-block strong { display: block; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 5px; text-transform: uppercase; }
+.b-kp{grid-area:kp;background:var(--blue50)} .b-kp strong{color:var(--blue800)}
+.b-ka{grid-area:ka;background:var(--blue50)} .b-ka strong{color:var(--blue800)}
+.b-vp{grid-area:vp;background:var(--teal50);border-color:var(--teal600)!important} .b-vp strong{color:var(--teal800)}
+.b-cr{grid-area:cr;background:var(--amber50)} .b-cr strong{color:var(--amber800)}
+.b-cs{grid-area:cs;background:var(--amber50)} .b-cs strong{color:var(--amber800)}
+.b-kr{grid-area:kr;background:var(--blue50)} .b-kr strong{color:var(--blue800)}
+.b-ch{grid-area:ch;background:var(--amber50)} .b-ch strong{color:var(--amber800)}
+.b-cc{grid-area:cc;background:var(--coral50)} .b-cc strong{color:var(--coral600)}
+.b-ri{grid-area:ri;background:var(--green50)} .b-ri strong{color:var(--green800)}
+
+/* COMPARE */
+.score-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.score-lbl { font-size: 12px; color: var(--txt2); width: 150px; flex-shrink: 0; }
+.score-track { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.score-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+.score-val { font-size: 12px; font-weight: 600; min-width: 36px; text-align: right; }
+
+/* CHIPS */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip { padding: 6px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1px solid var(--border2); background: var(--bg); color: var(--txt2); transition: all 0.15s; font-family: inherit; }
+.chip:hover { background: var(--blue50); color: var(--blue600); border-color: var(--blue100); }
+
+/* SUCCESS BANNER */
+.success-banner { background: var(--teal50); border: 1px solid var(--teal600); border-radius: var(--radius-lg); padding: 14px 16px; }
+.success-banner h3 { font-size: 14px; font-weight: 600; color: var(--teal800); margin-bottom: 4px; }
+.success-banner p { font-size: 13px; color: var(--teal600); line-height: 1.5; }
+
+/* TEXT OUTPUT */
+.text-out { font-size: 13px; line-height: 1.8; color: var(--txt); white-space: pre-wrap; }
+
+/* EXPORT ROW */
+.export-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg2); }
+.export-lbl { font-size: 12px; color: var(--txt2); margin-right: 4px; }
+
+@media (max-width: 700px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; }
+  .vp-grid-3 { grid-template-columns: 1fr; }
+  .em-grid { grid-template-columns: 1fr; }
+  .field-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-box">O</div>
+      <div>
+        <div class="logo-txt">OsterGPT</div>
+        <div class="logo-sub">Modelador de Negocios Osterwalder · UNI FIIS</div>
+      </div>
+    </div>
+    <span class="badge">v1.0</span>
+    <div class="spacer"></div>
+    <div class="status">
+      <div class="dot"></div>
+      <span id="ai-status">Listo</span>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-section">Módulos</div>
+        <button class="step-btn active" data-step="empresa" onclick="setStep('empresa')">
+          <span class="step-num" id="sn-empresa">1</span> Empresa
+        </button>
+        <button class="step-btn" data-step="empatia" onclick="setStep('empatia')">
+          <span class="step-num" id="sn-empatia">2</span> Mapa Empatía
+        </button>
+        <button class="step-btn" data-step="cliente" onclick="setStep('cliente')">
+          <span class="step-num" id="sn-cliente">3</span> Perfil Cliente
+        </button>
+        <button class="step-btn" data-step="valor" onclick="setStep('valor')">
+          <span class="step-num" id="sn-valor">4</span> Propuesta Valor
+        </button>
+        <button class="step-btn" data-step="canvas" onclick="setStep('canvas')">
+          <span class="step-num" id="sn-canvas">5</span> Canvas BMC
+        </button>
+        <div class="sidebar-section" style="margin-top:8px;">Análisis</div>
+        <button class="step-btn" data-step="comparar" onclick="setStep('comparar')">
+          <span class="step-num" id="sn-comparar">6</span> Comparar
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-col">
+
+      <!-- PANEL 1: EMPRESA -->
+      <div class="panel active" id="panel-empresa">
+        <div class="card">
+          <div class="card-header">
+            <h2>📋 Datos de la empresa</h2>
+            <p>Ingresa la información de tu empresa o tesis. OsterGPT generará todos los componentes automáticamente usando IA.</p>
+          </div>
+          <div class="card-body">
+            <div class="field-row">
+              <div class="field">
+                <label>Nombre de la empresa *</label>
+                <input type="text" id="emp-nombre" placeholder="Ej. AgroTech Perú S.A.C." />
+              </div>
+              <div class="field">
+                <label>Sector / Industria *</label>
+                <input type="text" id="emp-sector" placeholder="Ej. AgriTech, Salud digital, EdTech..." />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Segmento de clientes objetivo</label>
+                <input type="text" id="emp-cliente" placeholder="Ej. Pequeños agricultores 35-55 años, zonas rurales" />
+              </div>
+              <div class="field">
+                <label>País / Región</label>
+                <input type="text" id="emp-region" placeholder="Ej. Perú – La Libertad, Ica, Arequipa" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Descripción del negocio y problema que resuelve *</label>
+              <textarea id="emp-desc" placeholder="Describe qué hace la empresa, qué problema soluciona, a quién va dirigida y cómo genera valor para sus clientes. Cuanta más información, mejor será el modelo generado..."></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" id="btn-generar" onclick="generarTodo()">✦ Generar modelo completo</button>
+              <button class="btn sm" onclick="cargarEjemplo()">Cargar ejemplo</button>
+              <span class="hint" id="hint-main"></span>
+            </div>
+          </div>
+        </div>
+        <div id="out-empresa">
+          <div class="card">
+            <div class="empty-state">
+              <div class="empty-icon">◎</div>
+              <strong>Ingresa los datos y pulsa "Generar modelo completo"</strong>
+              <span style="font-size:13px;">OsterGPT generará los 5 componentes del modelo de negocio usando IA.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: EMPATÍA -->
+      <div class="panel" id="panel-empatia">
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:flex-start;gap:8px;">
+            <div style="flex:1;">
+              <h2>🧠 Mapa de Empatía</h2>
+              <p>¿Qué piensa, siente, ve, oye, dice y hace tu cliente objetivo?</p>
+            </div>
+            <button class="btn sm" onclick="regenStep('empatia')">↻ Regenerar</button>
+          </div>
+        </div>
+        <div id="out-empatia">
+          <div class="card"><div class="empty-state"><div>Genera primero el modelo completo en el panel "Empresa"</div></div></div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: CLIENTE -->
+      <div class="panel" id="panel-cliente">
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:flex-start;gap:8px;">
+            <div style="flex:1;">
+              <h2>👤 Perfil del Cliente</h2>
+              <p>Jobs-to-be-done, dolores (Pains) y ganancias esperadas (Gains) — Value Proposition Design</p>
+            </div>
+            <button class="btn sm" onclick="regenStep('cliente')">↻ Regenerar</button>
+          </div>
+        </div>
+        <div id="out-cliente">
+          <div class="card"><div class="empty-state"><div>Genera primero el modelo completo en el panel "Empresa"</div></div></div>
+        </div>
+      </div>
+
+      <!-- PANEL 4: VALOR -->
+      <div class="panel" id="panel-valor">
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:flex-start;gap:8px;">
+            <div style="flex:1;">
+              <h2>💎 Propuesta de Valor</h2>
+              <p>Productos/servicios, aliviadores de dolor y creadores de ganancia — Value Map</p>
+            </div>
+            <button class="btn sm" onclick="regenStep('valor')">↻ Regenerar</button>
+          </div>
+        </div>
+        <div id="out-valor">
+          <div class="card"><div class="empty-state"><div>Genera primero el modelo completo en el panel "Empresa"</div></div></div>
+        </div>
+      </div>
+
+      <!-- PANEL 5: CANVAS -->
+      <div class="panel" id="panel-canvas">
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:flex-start;gap:8px;">
+            <div style="flex:1;">
+              <h2>🗂️ Business Model Canvas</h2>
+              <p>Los 9 bloques de Alexander Osterwalder generados automáticamente</p>
+            </div>
+            <button class="btn sm" onclick="regenStep('canvas')">↻ Regenerar</button>
+          </div>
+        </div>
+        <div id="out-canvas">
+          <div class="card"><div class="empty-state"><div>Genera primero el modelo completo en el panel "Empresa"</div></div></div>
+        </div>
+      </div>
+
+      <!-- PANEL 6: COMPARAR -->
+      <div class="panel" id="panel-comparar">
+        <div class="card">
+          <div class="card-header">
+            <h2>⚖️ Análisis Comparativo</h2>
+            <p>Compara el modelo generado por OsterGPT con el modelo de una tesis u otro canvas de referencia.</p>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label>Descripción del modelo de referencia (tesis, competidor u otro canvas)</label>
+              <textarea id="comp-input" style="min-height:90px;" placeholder="Pega aquí el resumen del modelo de negocio de la tesis o del competidor. Por ejemplo: 'La tesis propone un SaaS agrícola para medianos agricultores con módulos de inventario y planificación. Ingresos por licencias anuales. Canales: fuerza de ventas directa...'"></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" onclick="generarComparacion()">⚖ Comparar modelos</button>
+            </div>
+          </div>
+        </div>
+        <div id="out-comparar">
+          <div class="card"><div class="empty-state"><div>Genera el canvas y luego compara con un modelo de referencia</div></div></div>
+        </div>
+      </div>
+
+    </div><!-- /main-col -->
+  </div><!-- /layout -->
+</div>
+
+<script>
+// --- CONFIGURACIÓN ---
+const GEMINI_API_KEY = "AIzaSyCdySjVzPBPFC1x-kFyhNJtjKlgWralsfk"; 
+
+const SYSTEM_PROMPT = `Eres OsterGPT, experto en modelamiento de negocios según Alexander Osterwalder (Business Model Generation y Value Proposition Design). REGLAS:
+1. Responde siempre en español académico formal.
+2. Sé específico, concreto y contextualizado al sector indicado.
+3. Usa viñetas con • para listas. No uses markdown con asteriscos ni almohadillas.
+4. Cada sección debe tener 4-6 puntos mínimo.
+5. Fundamenta en la metodología Osterwalder cuando sea relevante.`;
+
+let state = { empresa:'', empatia:null, cliente:null, valor:null, canvas:null, comparar:null };
+
+async function callAI(userMsg) {
+    // Usamos un proxy para saltar la restricción CORS
+    const proxyUrl = "https://corsproxy.io/?";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+    
+    try {
+        const response = await fetch(proxyUrl + encodeURIComponent(apiUrl), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: SYSTEM_PROMPT + "\n\nTAREA: " + userMsg }] }]
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.error) throw new Error(data.error.message);
+        return data.candidates[0].content.parts[0].text;
+
+    } catch (error) {
+        console.error("Detalle:", error);
+        throw new Error("El proxy está saturado o la API Key es incorrecta. Intenta la Solución 1.");
+    }
+}
+
+// --- LÓGICA DE NAVEGACIÓN ---
+const steps = ['empresa','empatia','cliente','valor','canvas','comparar'];
+
+function setStep(s) {
+    steps.forEach(p => {
+        const panel = document.getElementById('panel-'+p);
+        if (panel) panel.classList.toggle('active', p === s);
+        const btn = document.querySelector(`[data-step="${p}"]`);
+        if (btn) btn.classList.toggle('active', p === s);
+    });
+}
+
+function markDone(step) {
+    const num = document.getElementById('sn-'+step);
+    if (num) num.textContent = '✓';
+    const btn = document.querySelector(`[data-step="${step}"]`);
+    if (btn) btn.classList.add('done');
+}
+
+function getCtx() {
+    return `EMPRESA: ${document.getElementById('emp-nombre').value}
+SECTOR: ${document.getElementById('emp-sector').value}
+CLIENTE: ${document.getElementById('emp-cliente').value}
+DESCRIPCIÓN: ${document.getElementById('emp-desc').value}`;
+}
+
+// --- GENERACIÓN PRINCIPAL ---
+async function generarTodo() {
+    const nombre = document.getElementById('emp-nombre').value.trim();
+    const desc = document.getElementById('emp-desc').value.trim();
+    
+    if (!nombre || !desc) {
+        alert("Por favor completa los campos obligatorios.");
+        return;
+    }
+
+    document.getElementById('btn-generar').disabled = true;
+    document.getElementById('ai-status').textContent = 'Generando...';
+    const ctx = getCtx();
+
+    try {
+        // 1. Mapa de Empatía
+        const r1 = await callAI(`${ctx}\n\nGenera un Mapa de Empatía. Títulos: PIENSA Y SIENTE:, VE:, DICE Y HACE:, OYE:, DOLORES:, GANANCIAS:.`);
+        if(typeof renderEmpatia === 'function') renderEmpatia(r1); 
+        state.empatia = r1;
+
+        // 2. Perfil del Cliente
+        const r2 = await callAI(`${ctx}\n\nGenera el Perfil del Cliente (VPD). Títulos: TRABAJOS DEL CLIENTE (JOBS):, DOLORES (PAINS):, GANANCIAS (GAINS):.`);
+        if(typeof renderCliente === 'function') renderCliente(r2); 
+        state.cliente = r2;
+
+        // 3. Canvas
+        const r4 = await callAI(`${ctx}\n\nGenera el Business Model Canvas (9 bloques). Títulos: SOCIOS CLAVE:, ACTIVIDADES CLAVE:, PROPUESTA DE VALOR:, RELACIÓN CON CLIENTES:, SEGMENTOS DE MERCADO:, RECURSOS CLAVE:, CANALES:, ESTRUCTURA DE COSTOS:, FUENTES DE INGRESOS:.`);
+        if(typeof renderCanvas === 'function') renderCanvas(r4); 
+        state.canvas = r4;
+
+        document.getElementById('out-empresa').innerHTML = `<div class="success-banner"><h3>✓ ¡Modelo Completo!</h3><p>Explora las pestañas laterales para ver los resultados.</p></div>`;
+        markDone('empresa');
+        setStep('empatia'); // Salta automáticamente al primer resultado
+    } catch(e) {
+        alert("Error: " + e.message);
+        console.error(e);
+    } finally {
+        document.getElementById('btn-generar').disabled = false;
+        document.getElementById('ai-status').textContent = 'Listo';
+    }
+}
+</script>
+</body>
+</html>
